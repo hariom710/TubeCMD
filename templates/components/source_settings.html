@@ -1,22 +1,12 @@
 <section class="card settings-section" id="section-source">
   <div class="section-head">
     <h2 class="section-title">YouTube Source</h2>
-    <p class="section-desc">Paste a YouTube video, Shorts, Live, Music, or playlist link.</p>
-  </div>
-
-  <div class="field-group">
-    <label class="field-label" for="url">YouTube URL <span class="req" aria-hidden="true">*</span></label>
-    <div class="input-row">
-      <input type="url" id="url" name="url" class="input" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="off" spellcheck="false" required>
-      <button type="button" class="btn btn-secondary" id="btn-paste-url" title="Paste URL from clipboard">Paste</button>
-    </div>
-    <p class="field-hint">Supports watch, youtu.be, Shorts, Live, Music and playlist links. Tracking parameters are stripped automatically.</p>
-    <p id="url-error" class="field-error" aria-live="polite"></p>
+    <p class="section-desc">Paste a single link, a playlist link, or multiple YouTube URLs.</p>
   </div>
 
   <div class="field-group">
     <span class="field-label">Download scope</span>
-    <div class="selection-grid selection-grid-2" role="radiogroup" aria-label="Download scope">
+    <div class="selection-grid selection-grid-3" role="radiogroup" aria-label="Download scope">
       <label class="selection-card">
         <input type="radio" name="scope" value="single" checked>
         <div class="selection-card-top">
@@ -42,8 +32,70 @@
           </span>
         </div>
         <span class="selection-card-title">Playlist</span>
-        <span class="selection-card-desc">Enables playlist range and folder options.</span>
+        <span class="selection-card-desc">Enables playlist range, filters, and folders.</span>
       </label>
+
+      <label class="selection-card">
+        <input type="radio" name="scope" value="batch">
+        <div class="selection-card-top">
+          <span class="selection-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+          </span>
+          <span class="selection-card-check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <span class="selection-card-title">Multiple URLs</span>
+        <span class="selection-card-desc">Batch download up to 100 YouTube links.</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="field-group" id="group-single-url">
+    <label class="field-label" for="url">YouTube URL <span class="req" aria-hidden="true">*</span></label>
+    <div class="input-row">
+      <input type="url" id="url" name="url" class="input" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" autocomplete="off" spellcheck="false" required>
+      <button type="button" class="btn btn-secondary" id="btn-paste-url" title="Paste URL from clipboard">Paste</button>
+    </div>
+    <p class="field-hint">Supports watch, youtu.be, Shorts, Live, Music and playlist links. Tracking parameters are stripped automatically.</p>
+    <p id="url-error" class="field-error" aria-live="polite"></p>
+  </div>
+
+  <div class="field-group" id="group-batch-urls" style="display:none">
+    <label class="field-label" for="batch_urls_input">YouTube URLs (one per line) <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="batch_urls_input" class="input batch-textarea" rows="5" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ&#10;https://youtu.be/jNQXAC9IVRw" spellcheck="false"></textarea>
+
+    <div class="batch-stats" id="batch-stats" aria-live="polite">
+      <span class="summary-pill">Total: <strong id="stat-total">0</strong></span>
+      <span class="summary-pill">Valid: <strong id="stat-valid">0</strong></span>
+      <span class="summary-pill">Invalid: <strong id="stat-invalid">0</strong></span>
+      <span class="summary-pill">Duplicates: <strong id="stat-dups">0</strong></span>
+    </div>
+
+    <div class="batch-actions">
+      <input type="file" id="batch_txt_import" accept=".txt,text/plain" style="display:none">
+      <button type="button" class="btn btn-small btn-secondary" id="btn-batch-import">Import TXT</button>
+      <button type="button" class="btn btn-small btn-secondary" id="btn-batch-dedupe">Remove Duplicates</button>
+      <button type="button" class="btn btn-small btn-secondary" id="btn-batch-export">Export URL List</button>
+      <button type="button" class="btn btn-small btn-danger" id="btn-batch-clear">Clear All</button>
+    </div>
+
+    <p id="batch-urls-error" class="field-error" aria-live="polite"></p>
+
+    <div class="grid grid-2" style="margin-top:12px">
+      <div class="field-group">
+        <span class="field-label">Batch generation mode</span>
+        <div class="segmented-control" role="radiogroup" aria-label="Batch generation mode">
+          <label class="segment"><input type="radio" name="batch_mode" value="direct" checked> <span>Direct command</span></label>
+          <label class="segment"><input type="radio" name="batch_mode" value="file"> <span>URL text file (-a)</span></label>
+        </div>
+      </div>
+
+      <div class="field-group" id="group-batch-file" style="display:none">
+        <label class="field-label" for="batch_file_path">URL list filename / path</label>
+        <input type="text" id="batch_file_path" name="batch_file_path" class="input" value="urls.txt" placeholder="urls.txt">
+        <p class="field-hint">Place this file in your CMD working directory (or use its full path).</p>
+      </div>
     </div>
   </div>
 </section>

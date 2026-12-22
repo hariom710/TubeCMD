@@ -1,0 +1,43 @@
+<section class="card settings-section" id="section-range">
+  <div class="section-head">
+    <h2 class="section-title">Download Range (Timestamps)</h2>
+    <p class="section-desc">Download only selected portions of a single YouTube video or audio.</p>
+  </div>
+
+  <p id="range-disabled-note" class="field-hint" style="display:none">
+    Timestamp section downloading is available in <strong>Single Video</strong> mode only.
+  </p>
+
+  <div id="range-controls">
+    <div class="field-group">
+      <span class="field-label">Range mode</span>
+      <div class="segmented-control" role="radiogroup" aria-label="Download range mode">
+        <label class="segment"><input type="radio" name="range_mode" value="entire" checked> <span>Entire video</span></label>
+        <label class="segment"><input type="radio" name="range_mode" value="single"> <span>Single range</span></label>
+        <label class="segment"><input type="radio" name="range_mode" value="multiple"> <span>Multiple ranges</span></label>
+        <label class="segment"><input type="radio" name="range_mode" value="from_start"> <span>Start to end</span></label>
+      </div>
+    </div>
+
+    <div id="range-editor" style="display:none;margin-top:16px">
+      <div id="range-rows" class="range-rows"></div>
+
+      <div class="range-toolbar">
+        <button type="button" class="btn btn-small btn-secondary" id="btn-add-range" style="display:none">+ Add Another Range</button>
+        <span class="field-hint" id="range-total-duration"></span>
+      </div>
+      <p id="range-error" class="field-error" aria-live="polite"></p>
+
+      <div class="field-group" style="margin-top:14px">
+        <span class="field-label">Cutting mode</span>
+        <div class="checklist">
+          <label class="checkbox">
+            <input type="checkbox" id="precise_cutting" name="precise_cutting" value="1">
+            Precise cutting at timestamps (<code>--force-keyframes-at-cuts</code>)
+          </label>
+        </div>
+        <p class="field-hint">Precise cutting may re-encode segments, increasing processing time and risking slight quality loss.</p>
+      </div>
+    </div>
+  </div>
+</section>

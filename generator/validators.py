@@ -299,3 +299,147 @@ class SizeValidator:
                 code="invalid_size",
             )
         return value
+
+
+@deconstructible
+class SafeKeywordValidator:
+    """Validate a literal title filter keyword without shell metacharacters or quotes."""
+
+    FORBIDDEN = constants.SHELL_METACHARS | constants.CONTROL_CHARS | {"'", '"', "\\"}
+
+    def __call__(self, value):
+        if not value:
+            return ""
+        value = str(value).strip()
+        if len(value) > 100:
+            raise ValidationError("Keyword is too long (max 100 characters).", code="keyword_too_long")
+        if any(ch in self.FORBIDDEN for ch in value):
+            raise ValidationError(
+                "Keyword contains unsafe or unsupported characters.",
+                code="keyword_unsafe",
+            )
+        return value
+
+
+def validate_download_sections(sections, range_mode):
+    """Validate timestamp sections and detect duplicates or overlaps."""
+    if range_mode == "entire" or not sections:
+        if range_mode != "entire" and not sections:
+            raise ValidationError("At least one time range is required.", code="sections_empty")
+        return []
+
+    if not isinstance(sections, list):
+        raise ValidationError("Download sections must be a list.", code="sections_type")
+
+    if len(sections) > constants.MAX_DOWNLOAD_SECTIONS:
+        raise ValidationError(
+            f"Maximum {constants.MAX_DOWNLOAD_SECTIONS} time ranges allowed.",
+            code="sections_too_many",
+        )
+
+    if range_mode in ("single", "from_start") and len(sections) > 1:
+        sections = [sections[0]]
+
+    def _to_int(val, field):
+        if val in (None, ""):
+            return 0
+        try:
+            iv = int(val)
+        except (TypeError, ValueError):
+            raise ValidationError(f"Invalid {field} value.", code="invalid_timestamp")
+        return iv
+
+    parsed = []
+    for idx, sec in enumerate(sections, start=1):
+        if not isinstance(sec, dict):
+            raise ValidationError(f"Range {idx}: invalid format.", code="invalid_timestamp")
+        sh = _to_int(sec.get("start_h"), "start hours")
+        sm = _to_int(sec.get("start_m"), "start minutes")
+        ss = _to_int(sec.get("start_s"), "start seconds")
+        if sh < 0 or sh > 99:
+            raise ValidationError(f"Range {idx}: start hours must be between 0 and 99.", code="invalid_timestamp")
+        if not (0 <= sm <= 59) or not (0 <= ss <= 59):
+            raise ValidationError(f"Range {idx}: start minutes and seconds must be 0–59.", code="invalid_timestamp")
+        start_sec = sh * 3600 + sm * 60 + ss
+        start_str = f"{sh:02d}:{sm:02d}:{ss:02d}"
+
+        if range_mode == "from_start":
+            parsed.append({
+                "start_sec": start_sec,
+                "end_sec": None,
+                "start_str": start_str,
+                "end_str": "inf",
+                "duration_sec": None,
+            })
+            continue
+
+        eh = _to_int(sec.get("end_h"), "end hours")
+        em = _to_int(sec.get("end_m"), "end minutes")
+        es = _to_int(sec.get("end_s"), "end seconds")
+        if eh < 0 or eh > 99:
+            raise ValidationError(f"Range {idx}: end hours must be between 0 and 99.", code="invalid_timestamp")
+        if not (0 <= em <= 59) or not (0 <= es <= 59):
+            raise ValidationError(f"Range {idx}: end minutes and seconds must be 0–59.", code="invalid_timestamp")
+        end_sec = eh * 3600 + em * 60 + es
+        if end_sec <= start_sec:
+            raise ValidationError(
+                f"Range {idx}: end time must be greater than start time.",
+                code="invalid_range_order",
+            )
+        end_str = f"{eh:02d}:{em:02d}:{es:02d}"
+        parsed.append({
+            "start_sec": start_sec,
+            "end_sec": end_sec,
+            "start_str": start_str,
+            "end_str": end_str,
+            "duration_sec": end_sec - start_sec,
+        })
+
+    # Detect duplicate or overlapping bounded ranges.
+    if range_mode != "from_start" and len(parsed) > 1:
+        ordered = sorted(parsed, key=lambda r: (r["start_sec"], r["end_sec"]))
+        for i in range(1, len(ordered)):
+            prev = ordered[i - 1]
+            curr = ordered[i]
+            if curr["start_sec"] == prev["start_sec"] and curr["end_sec"] == prev["end_sec"]:
+                raise ValidationError("Duplicate time ranges are not allowed.", code="duplicate_range")
+            if curr["start_sec"] < prev["end_sec"]:
+                raise ValidationError(
+                    f"Overlapping time ranges detected ({prev['start_str']}–{prev['end_str']} and {curr['start_str']}–{curr['end_str']}).",
+                    code="overlapping_range",
+                )
+
+    return parsed
+
+
+def validate_batch_urls(urls):
+    """Validate and normalize a list of single-video YouTube URLs for batch mode."""
+    if not isinstance(urls, list):
+        raise ValidationError("batch_urls must be a list.", code="batch_type")
+    cleaned = [str(u).strip() for u in urls if str(u).strip()]
+    if not cleaned:
+        raise ValidationError("Enter at least one YouTube URL for batch download.", code="batch_empty")
+    if len(cleaned) > constants.MAX_BATCH_URLS:
+        raise ValidationError(
+            f"Maximum {constants.MAX_BATCH_URLS} URLs allowed per batch.",
+            code="batch_too_many",
+        )
+
+    url_validator = YouTubeURLValidator()
+    normalized = []
+    errors = []
+    for idx, raw in enumerate(cleaned, start=1):
+        try:
+            norm = url_validator(raw)
+        except ValidationError as exc:
+            errors.append(f"Line {idx}: {exc.message}")
+            continue
+        if norm.startswith("https://www.youtube.com/playlist?"):
+            errors.append(f"Line {idx}: Playlist-only URLs are not supported in Multiple URLs mode.")
+            continue
+        normalized.append(norm)
+
+    if errors:
+        raise ValidationError(" ".join(errors), code="batch_invalid_urls")
+
+    return normalized

@@ -62,8 +62,13 @@
   }
 
   .grid-2,
+  .grid-3,
   .selection-grid-2 {
     grid-template-columns: 1fr;
+  }
+
+  .time-input {
+    width: 54px;
   }
 
   .preview-primary-actions .btn {

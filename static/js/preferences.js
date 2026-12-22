@@ -5,8 +5,15 @@
 const Preferences = (() => {
   const THEME_KEY = "tubecmd_theme";
   const HISTORY_ENABLED_KEY = "tubecmd_history_enabled";
-  const themes = ["light", "dark", "system"];
+  const THEME_TRANSITIONS = { light: "dark", dark: "system", system: "light" };
+  const themes = Object.keys(THEME_TRANSITIONS);
   const labels = { light: "Light", dark: "Dark", system: "System" };
+
+  function cycleTheme() {
+    const next = THEME_TRANSITIONS[getTheme()] || "light";
+    setTheme(next);
+    return next;
+  }
 
   function getTheme() {
     try {
@@ -63,7 +70,7 @@ const Preferences = (() => {
     }
   }
 
-  return { getTheme, setTheme, applyTheme, historyEnabled, setHistoryEnabled };
+  return { getTheme, setTheme, applyTheme, cycleTheme, historyEnabled, setHistoryEnabled };
 })();
 
 export default Preferences;

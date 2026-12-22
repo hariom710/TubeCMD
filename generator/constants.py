@@ -41,7 +41,8 @@ TRACKING_PARAMS = {
 # ---------------------------------------------------------------------------
 SCOPE_SINGLE = "single"
 SCOPE_PLAYLIST = "playlist"
-SCOPES = {SCOPE_SINGLE, SCOPE_PLAYLIST}
+SCOPE_BATCH = "batch"
+SCOPES = {SCOPE_SINGLE, SCOPE_PLAYLIST, SCOPE_BATCH}
 
 # ---------------------------------------------------------------------------
 # Download types
@@ -124,6 +125,64 @@ FRAME_RATES = {
 }
 
 # ---------------------------------------------------------------------------
+# Source audio quality (for Video + Audio mode)
+# ---------------------------------------------------------------------------
+SOURCE_AUDIO_BITRATES = {
+    "best": None,
+    "256": 256,
+    "192": 192,
+    "160": 160,
+    "128": 128,
+    "96": 96,
+    "64": 64,
+    "48": 48,
+    "32": 32,
+}
+SOURCE_AUDIO_POLICIES = {"fallback", "strict"}
+
+# ---------------------------------------------------------------------------
+# Audio languages (dubbed / multi-track audio selection)
+# ---------------------------------------------------------------------------
+AUDIO_LANGUAGES = {
+    "automatic": "Automatic",
+    "en": "English",
+    "hi": "Hindi",
+    "mr": "Marathi",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "zh": "Chinese",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "bn": "Bengali",
+    "pt": "Portuguese",
+    "ar": "Arabic",
+}
+AUDIO_LANGUAGE_POLICIES = {"prefer", "strict"}
+
+# ---------------------------------------------------------------------------
+# Timestamp-based download sections
+# ---------------------------------------------------------------------------
+RANGE_MODES = {"entire", "single", "multiple", "from_start"}
+MAX_DOWNLOAD_SECTIONS = 20
+
+# ---------------------------------------------------------------------------
+# Batch URLs
+# ---------------------------------------------------------------------------
+BATCH_MODES = {"direct", "file"}
+MAX_BATCH_URLS = 100
+WINDOWS_CMD_WARN_LEN = 7500
+WINDOWS_CMD_MAX_LEN = 8191
+
+# ---------------------------------------------------------------------------
+# Playlist filtering
+# ---------------------------------------------------------------------------
+DURATION_UNITS = {"seconds": 1, "minutes": 60, "hours": 3600}
+LIVE_STATUS_FILTERS = {"all", "exclude_live", "recorded_only"}
+
+# ---------------------------------------------------------------------------
 # Audio
 # ---------------------------------------------------------------------------
 AUDIO_FORMATS = {"mp3", "m4a", "aac", "opus", "wav", "flac", "ogg"}
@@ -197,6 +256,10 @@ ALLOWED_TEMPLATE_FIELDS = {
     "playlist_title",
     "ext",
     "autonumber",
+    "section_number",
+    "section_start",
+    "section_end",
+    "section_title",
 }
 
 # Safe literal characters allowed inside a custom template (besides fields).

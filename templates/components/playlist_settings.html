@@ -1,4 +1,4 @@
-﻿<section class="card settings-section" id="section-playlist" data-scope="playlist">
+<section class="card settings-section" id="section-playlist" data-scope="playlist">
   <div class="section-head">
     <h2 class="section-title">4. Playlist settings</h2>
     <p class="section-desc">Applies when Playlist scope is selected.</p>
@@ -39,4 +39,83 @@
   </div>
 
   <p class="field-hint">Default output: <code>Playlist Name/001 - Title.mp4</code></p>
+
+  <div class="collapsible-panel" style="margin-top:18px;padding-top:16px">
+    <button type="button" class="accordion-trigger" id="btn-toggle-pl-filters" aria-expanded="false" aria-controls="panel-pl-filters">
+      <div>
+        <h3 class="section-title" style="font-size:1rem">Playlist Filters</h3>
+        <p class="section-desc">Filter videos by duration, upload date, title keyword, views, or live status.</p>
+      </div>
+      <svg class="accordion-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <div id="panel-pl-filters" class="collapsible-panel" style="display:none">
+      <div class="grid grid-3">
+        <div class="field-group">
+          <label class="field-label" for="pl_min_duration">Min duration</label>
+          <input type="number" id="pl_min_duration" name="pl_min_duration" class="input" min="0" placeholder="Any">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pl_max_duration">Max duration</label>
+          <input type="number" id="pl_max_duration" name="pl_max_duration" class="input" min="0" placeholder="Any">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pl_duration_unit">Unit</label>
+          <select id="pl_duration_unit" name="pl_duration_unit" class="input">
+            <option value="seconds">Seconds</option>
+            <option value="minutes">Minutes</option>
+            <option value="hours">Hours</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:14px">
+        <div class="field-group">
+          <label class="field-label" for="pl_date_after">Uploaded on or after</label>
+          <input type="date" id="pl_date_after" name="pl_date_after" class="input">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pl_date_before">Uploaded on or before</label>
+          <input type="date" id="pl_date_before" name="pl_date_before" class="input">
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:14px">
+        <div class="field-group">
+          <label class="field-label" for="pl_title_include">Title contains keyword</label>
+          <input type="text" id="pl_title_include" name="pl_title_include" class="input" maxlength="100" placeholder="e.g. tutorial">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pl_title_exclude">Title excludes keyword</label>
+          <input type="text" id="pl_title_exclude" name="pl_title_exclude" class="input" maxlength="100" placeholder="e.g. trailer">
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:14px">
+        <div class="field-group">
+          <label class="field-label" for="pl_min_views">Min views</label>
+          <input type="number" id="pl_min_views" name="pl_min_views" class="input" min="0" placeholder="Any">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pl_max_views">Max views</label>
+          <input type="number" id="pl_max_views" name="pl_max_views" class="input" min="0" placeholder="Any">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pl_live_status">Live stream status</label>
+          <select id="pl_live_status" name="pl_live_status" class="input">
+            <option value="all">Include all</option>
+            <option value="exclude_live">Exclude currently live</option>
+            <option value="recorded_only">Recorded videos only</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="pl-filters-error" class="field-error" aria-live="polite" style="margin-top:8px"></p>
+
+      <div class="range-toolbar" style="margin-top:12px">
+        <span class="field-hint" id="pl-filters-summary">No active playlist filters.</span>
+        <button type="button" class="btn btn-small btn-secondary" id="btn-clear-pl-filters">Clear Filters</button>
+      </div>
+    </div>
+  </div>
 </section>

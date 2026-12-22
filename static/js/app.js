@@ -9,6 +9,37 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 const form = $("#settings-form");
 const urlInput = $("#url");
 let lastResult = null;
+let previewState = "idle"; // "idle" | "debouncing" | "loading" | "valid" | "warning" | "error"
+const buttonTimers = new WeakMap();
+let noticeTimer = null;
+
+function setTemporaryButtonLabel(btn, tempText, durationMs = 1200) {
+  if (!btn) return;
+  if (!btn.dataset.origLabel) {
+    btn.dataset.origLabel = btn.textContent;
+  }
+  const existing = buttonTimers.get(btn);
+  if (existing) clearTimeout(existing);
+  btn.textContent = tempText;
+  const tid = setTimeout(() => {
+    btn.textContent = btn.dataset.origLabel;
+    buttonTimers.delete(btn);
+  }, durationMs);
+  buttonTimers.set(btn, tid);
+}
+
+function showCopyNotice(message, isSuccess) {
+  const notice = $("#copy-notice");
+  if (!notice) return;
+  if (noticeTimer) clearTimeout(noticeTimer);
+  notice.className = isSuccess ? "notice-banner notice-success" : "notice-banner notice-warning";
+  notice.textContent = message;
+  notice.style.display = "";
+  noticeTimer = setTimeout(() => {
+    notice.style.display = "none";
+    noticeTimer = null;
+  }, 2200);
+}
 
 // ------------------------------------------------------------------ theme
 Preferences.applyTheme(Preferences.getTheme());
@@ -19,9 +50,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 });
 
 $("#theme-toggle").addEventListener("click", () => {
-  const t = Preferences.getTheme();
-  const next = t === "light" ? "dark" : t === "dark" ? "system" : "light";
-  Preferences.setTheme(next);
+  Preferences.cycleTheme();
 });
 
 // ------------------------------------------------------------------ mobile nav & dialogs
@@ -54,6 +83,16 @@ if (advTrigger && advPanel) {
     const expanded = advTrigger.getAttribute("aria-expanded") === "true";
     advTrigger.setAttribute("aria-expanded", expanded ? "false" : "true");
     advPanel.style.display = expanded ? "none" : "";
+  });
+}
+
+const plFilterTrigger = $("#btn-toggle-pl-filters");
+const plFilterPanel = $("#panel-pl-filters");
+if (plFilterTrigger && plFilterPanel) {
+  plFilterTrigger.addEventListener("click", () => {
+    const expanded = plFilterTrigger.getAttribute("aria-expanded") === "true";
+    plFilterTrigger.setAttribute("aria-expanded", expanded ? "false" : "true");
+    plFilterPanel.style.display = expanded ? "none" : "";
   });
 }
 
@@ -135,7 +174,226 @@ const DEFAULT_SETTINGS = {
   max_filesize: "",
   download_archive: "",
   target_shell: "cmd",
+  source_audio_bitrate: "best",
+  source_audio_policy: "fallback",
+  audio_language: "automatic",
+  audio_language_policy: "prefer",
+  range_mode: "entire",
+  download_sections: [{ start_h: 0, start_m: 0, start_s: 0, end_h: 0, end_m: 1, end_s: 0 }],
+  precise_cutting: false,
+  batch_urls: [],
+  batch_mode: "direct",
+  batch_file_path: "urls.txt",
+  pl_min_duration: "",
+  pl_max_duration: "",
+  pl_duration_unit: "seconds",
+  pl_date_after: "",
+  pl_date_before: "",
+  pl_title_include: "",
+  pl_title_exclude: "",
+  pl_min_views: "",
+  pl_max_views: "",
+  pl_live_status: "all",
 };
+
+let sectionsState = [{ start_h: 0, start_m: 0, start_s: 0, end_h: 0, end_m: 1, end_s: 0 }];
+
+function getBatchLines() {
+  const raw = val("#batch_urls_input");
+  if (!raw) return [];
+  return raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+}
+
+function isLikelyYouTubeVideoUrl(u) {
+  try {
+    const p = new URL(u);
+    const h = p.hostname.toLowerCase();
+    const okHost = ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"].includes(h);
+    if (!okHost) return false;
+    if (p.pathname === "/playlist") return false;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function updateBatchStats() {
+  const lines = getBatchLines();
+  const seen = new Set();
+  let valid = 0;
+  let invalid = 0;
+  let dups = 0;
+  lines.forEach((line) => {
+    if (seen.has(line)) dups += 1;
+    seen.add(line);
+    if (isLikelyYouTubeVideoUrl(line)) valid += 1;
+    else invalid += 1;
+  });
+  const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = String(v); };
+  setTxt("#stat-total", lines.length);
+  setTxt("#stat-valid", valid);
+  setTxt("#stat-invalid", invalid);
+  setTxt("#stat-dups", dups);
+}
+
+function formatDuration(sec) {
+  if (sec === null || sec === undefined || sec < 0) return "—";
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return [h, m, s].map((v) => String(v).padStart(2, "0")).join(":");
+}
+
+function renderRangeRows(mode) {
+  const container = $("#range-rows");
+  if (!container) return;
+  container.innerHTML = "";
+  const isFromStart = mode === "from_start";
+  const list = (mode === "single" || isFromStart) ? [sectionsState[0] || { start_h: 0, start_m: 0, start_s: 0, end_h: 0, end_m: 1, end_s: 0 }] : sectionsState;
+
+  let totalSec = 0;
+  let allBounded = true;
+
+  list.forEach((sec, idx) => {
+    const row = document.createElement("div");
+    row.className = "range-row";
+
+    const makeTriplet = (prefix, labelText, hVal, mVal, sVal) => {
+      const grp = document.createElement("div");
+      grp.className = "time-group";
+      const lbl = document.createElement("span");
+      lbl.className = "time-group-label";
+      lbl.textContent = labelText;
+      grp.appendChild(lbl);
+
+      const fields = [
+        { k: "h", max: 99, val: hVal, title: "Hours" },
+        { k: "m", max: 59, val: mVal, title: "Minutes" },
+        { k: "s", max: 59, val: sVal, title: "Seconds" },
+      ];
+      fields.forEach((f, fi) => {
+        if (fi > 0) {
+          const sep = document.createElement("span");
+          sep.textContent = ":";
+          grp.appendChild(sep);
+        }
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.min = "0";
+        inp.max = String(f.max);
+        inp.value = String(f.val ?? 0);
+        inp.className = "input time-input";
+        inp.setAttribute("aria-label", `Range ${idx + 1} ${labelText} ${f.title}`);
+        inp.addEventListener("input", () => {
+          sec[`${prefix}_${f.k}`] = parseInt(inp.value || "0", 10) || 0;
+          updateRangeDurations(mode);
+          triggerGenerate();
+        });
+        grp.appendChild(inp);
+      });
+      return grp;
+    };
+
+    row.appendChild(makeTriplet("start", "Start", sec.start_h, sec.start_m, sec.start_s));
+    if (!isFromStart) {
+      row.appendChild(makeTriplet("end", "End", sec.end_h, sec.end_m, sec.end_s));
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "range-row-meta";
+    const durPill = document.createElement("span");
+    durPill.className = "summary-pill range-dur-pill";
+    const st = (sec.start_h || 0) * 3600 + (sec.start_m || 0) * 60 + (sec.start_s || 0);
+    const en = (sec.end_h || 0) * 3600 + (sec.end_m || 0) * 60 + (sec.end_s || 0);
+    if (isFromStart) {
+      durPill.textContent = "To end";
+      allBounded = false;
+    } else if (en > st) {
+      durPill.textContent = formatDuration(en - st);
+      totalSec += (en - st);
+    } else {
+      durPill.textContent = "Invalid";
+      allBounded = false;
+    }
+    meta.appendChild(durPill);
+
+    if (mode === "multiple" && sectionsState.length > 1) {
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "btn btn-small btn-danger";
+      rmBtn.textContent = "Remove";
+      rmBtn.addEventListener("click", () => {
+        sectionsState.splice(idx, 1);
+        renderRangeRows(mode);
+        triggerGenerate();
+      });
+      meta.appendChild(rmBtn);
+    }
+
+    row.appendChild(meta);
+    container.appendChild(row);
+  });
+
+  const totalEl = $("#range-total-duration");
+  if (totalEl) {
+    totalEl.textContent = isFromStart
+      ? "Downloads from start timestamp to end of video."
+      : (allBounded ? `Total selected duration: ${formatDuration(totalSec)}` : "Ensure end time is greater than start time.");
+  }
+}
+
+function updateRangeDurations(mode) {
+  const isFromStart = mode === "from_start";
+  const list = (mode === "single" || isFromStart) ? [sectionsState[0]] : sectionsState;
+  const pills = $$(".range-dur-pill");
+  let totalSec = 0;
+  let allBounded = true;
+  list.forEach((sec, idx) => {
+    const st = (sec.start_h || 0) * 3600 + (sec.start_m || 0) * 60 + (sec.start_s || 0);
+    const en = (sec.end_h || 0) * 3600 + (sec.end_m || 0) * 60 + (sec.end_s || 0);
+    if (pills[idx]) {
+      if (isFromStart) {
+        pills[idx].textContent = "To end";
+        allBounded = false;
+      } else if (en > st) {
+        pills[idx].textContent = formatDuration(en - st);
+        totalSec += (en - st);
+      } else {
+        pills[idx].textContent = "Invalid";
+        allBounded = false;
+      }
+    }
+  });
+  const totalEl = $("#range-total-duration");
+  if (totalEl) {
+    totalEl.textContent = isFromStart
+      ? "Downloads from start timestamp to end of video."
+      : (allBounded ? `Total selected duration: ${formatDuration(totalSec)}` : "Ensure end time is greater than start time.");
+  }
+}
+
+function updatePlaylistFiltersSummary() {
+  const el = $("#pl-filters-summary");
+  if (!el) return;
+  const parts = [];
+  const minD = val("#pl_min_duration");
+  const maxD = val("#pl_max_duration");
+  const unit = val("#pl_duration_unit") || "seconds";
+  if (minD || maxD) parts.push(`Duration: ${minD || "0"}–${maxD || "∞"} ${unit}`);
+  const da = val("#pl_date_after");
+  const db = val("#pl_date_before");
+  if (da || db) parts.push(`Date: ${da || "any"} to ${db || "any"}`);
+  const ti = val("#pl_title_include").trim();
+  const te = val("#pl_title_exclude").trim();
+  if (ti) parts.push(`Title + "${ti}"`);
+  if (te) parts.push(`Title - "${te}"`);
+  const minV = val("#pl_min_views");
+  const maxV = val("#pl_max_views");
+  if (minV || maxV) parts.push(`Views: ${minV || "0"}–${maxV || "∞"}`);
+  const ls = val("#pl_live_status");
+  if (ls && ls !== "all") parts.push(ls === "exclude_live" ? "Exclude live" : "Recorded only");
+  el.textContent = parts.length ? parts.join(" | ") : "No active playlist filters.";
+}
 
 function gatherSettings() {
   return {
@@ -185,6 +443,26 @@ function gatherSettings() {
     max_filesize: val("#max_filesize"),
     download_archive: val("#download_archive"),
     target_shell: "cmd",
+    source_audio_bitrate: val("#source_audio_bitrate") || "best",
+    source_audio_policy: val("#source_audio_policy") || "fallback",
+    audio_language: val("#audio_language") || "automatic",
+    audio_language_policy: val("#audio_language_policy") || "prefer",
+    range_mode: checked("range_mode") || "entire",
+    download_sections: sectionsState.map((s) => ({ ...s })),
+    precise_cutting: boolAny("precise_cutting"),
+    batch_urls: getBatchLines(),
+    batch_mode: checked("batch_mode") || "direct",
+    batch_file_path: val("#batch_file_path") || "urls.txt",
+    pl_min_duration: num("#pl_min_duration"),
+    pl_max_duration: num("#pl_max_duration"),
+    pl_duration_unit: val("#pl_duration_unit") || "seconds",
+    pl_date_after: val("#pl_date_after"),
+    pl_date_before: val("#pl_date_before"),
+    pl_title_include: val("#pl_title_include"),
+    pl_title_exclude: val("#pl_title_exclude"),
+    pl_min_views: num("#pl_min_views"),
+    pl_max_views: num("#pl_max_views"),
+    pl_live_status: val("#pl_live_status") || "all",
   };
 }
 
@@ -249,13 +527,52 @@ function applySettings(settings) {
   set("#min_filesize", settings.min_filesize);
   set("#max_filesize", settings.max_filesize);
   set("#download_archive", settings.download_archive);
+
+  set("#source_audio_bitrate", settings.source_audio_bitrate || "best");
+  set("#source_audio_policy", settings.source_audio_policy || "fallback");
+  set("#audio_language", settings.audio_language || "automatic");
+  set("#audio_language_policy", settings.audio_language_policy || "prefer");
+
+  setRadio("range_mode", settings.range_mode || "entire");
+  if (Array.isArray(settings.download_sections) && settings.download_sections.length) {
+    sectionsState = settings.download_sections.map((s) => ({ ...s }));
+  } else {
+    sectionsState = [{ start_h: 0, start_m: 0, start_s: 0, end_h: 0, end_m: 1, end_s: 0 }];
+  }
+  setCheckbox("precise_cutting", settings.precise_cutting);
+
+  if (Array.isArray(settings.batch_urls)) {
+    set("#batch_urls_input", settings.batch_urls.join("\n"));
+    updateBatchStats();
+  }
+  setRadio("batch_mode", settings.batch_mode || "direct");
+  set("#batch_file_path", settings.batch_file_path || "urls.txt");
+
+  set("#pl_min_duration", settings.pl_min_duration);
+  set("#pl_max_duration", settings.pl_max_duration);
+  set("#pl_duration_unit", settings.pl_duration_unit || "seconds");
+  set("#pl_date_after", settings.pl_date_after || "");
+  set("#pl_date_before", settings.pl_date_before || "");
+  set("#pl_title_include", settings.pl_title_include || "");
+  set("#pl_title_exclude", settings.pl_title_exclude || "");
+  set("#pl_min_views", settings.pl_min_views);
+  set("#pl_max_views", settings.pl_max_views);
+  set("#pl_live_status", settings.pl_live_status || "all");
+  updatePlaylistFiltersSummary();
 }
 
 // ------------------------------------------------------------------ dynamic visibility
 function updateVisibility(s) {
+  const isSingle = s.scope === "single";
   const isPlaylist = s.scope === "playlist";
+  const isBatch = s.scope === "batch";
   const isVideo = s.download_type !== "audio_only";
   const isAudio = s.download_type === "audio_only";
+  const isVideoAudio = s.download_type === "video_audio";
+
+  $("#group-single-url").style.display = isBatch ? "none" : "";
+  $("#group-batch-urls").style.display = isBatch ? "" : "none";
+  $("#group-batch-file").style.display = (isBatch && s.batch_mode === "file") ? "" : "none";
 
   $("#section-playlist").style.display = isPlaylist ? "" : "none";
   $("#section-audio").style.display = isAudio ? "" : "none";
@@ -263,6 +580,29 @@ function updateVisibility(s) {
   for (const id of ["group-resolution", "group-container", "group-output-handling", "group-codec", "group-fps"]) {
     const el = document.getElementById(id);
     if (el) el.style.display = isVideo ? "" : "none";
+  }
+
+  const sourceAudioGroup = $("#group-source-audio");
+  if (sourceAudioGroup) sourceAudioGroup.style.display = isVideoAudio ? "" : "none";
+
+  const audioLangGroup = $("#group-audio-language");
+  if (audioLangGroup) audioLangGroup.style.display = (s.download_type !== "video_only") ? "" : "none";
+
+  const rangeControls = $("#range-controls");
+  const rangeDisabled = $("#range-disabled-note");
+  const rangeEditor = $("#range-editor");
+  const addRangeBtn = $("#btn-add-range");
+  if (rangeControls && rangeDisabled) {
+    rangeControls.style.display = isSingle ? "" : "none";
+    rangeDisabled.style.display = isSingle ? "none" : "";
+  }
+  if (rangeEditor) {
+    const showEditor = isSingle && s.range_mode !== "entire";
+    rangeEditor.style.display = showEditor ? "" : "none";
+    if (showEditor) renderRangeRows(s.range_mode);
+  }
+  if (addRangeBtn) {
+    addRangeBtn.style.display = (isSingle && s.range_mode === "multiple" && sectionsState.length < 20) ? "" : "none";
   }
 
   const lossless = s.audio_format === "wav" || s.audio_format === "flac";
@@ -295,6 +635,13 @@ function updateVisibility(s) {
 // ------------------------------------------------------------------ errors
 const errorMap = {
   url: "#url-error",
+  batch_urls: "#batch-urls-error",
+  download_sections: "#range-error",
+  pl_min_duration: "#pl-filters-error",
+  pl_min_views: "#pl-filters-error",
+  pl_date_after: "#pl-filters-error",
+  pl_title_include: "#pl-filters-error",
+  pl_title_exclude: "#pl-filters-error",
   output_directory: "#output-dir-error",
   playlist_items: "#playlist-items-error",
   custom_template: "#custom-template-error",
@@ -362,7 +709,9 @@ function renderSummary(summary) {
   if (!summary) return;
 
   const pills = [];
-  if (summary.scope) pills.push(summary.scope === "playlist" ? "Playlist" : "Single video");
+  if (summary.scope) {
+    pills.push(summary.scope === "playlist" ? "Playlist" : summary.scope === "batch" ? `Batch (${summary.batch_count} URLs)` : "Single video");
+  }
   if (summary.download_type) pills.push(summary.download_type.replace("_", " + "));
   if (summary.download_type === "audio_only" && summary.audio_format) {
     pills.push(summary.audio_format.toUpperCase());
@@ -371,6 +720,18 @@ function renderSummary(summary) {
   }
   if (summary.download_type !== "audio_only" && summary.resolution) {
     pills.push(summary.resolution === "best" ? "Best resolution" : summary.resolution + "p max");
+  }
+  if (summary.download_type === "video_audio" && summary.source_audio_bitrate && summary.source_audio_bitrate !== "best") {
+    pills.push(`Audio <= ${summary.source_audio_bitrate} kbps`);
+  }
+  if (summary.download_type !== "video_only" && summary.audio_language && summary.audio_language !== "automatic") {
+    pills.push(`Lang: ${summary.audio_language}`);
+  }
+  if (summary.section_count > 0) {
+    pills.push(`${summary.section_count} section${summary.section_count > 1 ? "s" : ""}`);
+  }
+  if (summary.playlist_filters_count > 0) {
+    pills.push(`${summary.playlist_filters_count} filter${summary.playlist_filters_count > 1 ? "s" : ""}`);
   }
   if (summary.output_directory && summary.output_directory !== "(current directory)") {
     pills.push(summary.output_directory);
@@ -398,60 +759,93 @@ function renderExplanation(body) {
   box.innerHTML = lines.map((l) => "<p>" + l + "</p>").join("");
 }
 
-function renderResult(ok, body) {
-  clearErrors();
+function transitionPreview(nextState, payload = {}) {
+  previewState = nextState;
   const cmdText = $("#command-text");
   const statusBadge = $("#status-badge");
   const statusText = $("#status-text");
-  const copyNotice = $("#copy-notice");
-  if (copyNotice) copyNotice.style.display = "none";
 
-  const currentUrl = val("#url").trim();
-  if (!currentUrl) {
+  if (nextState === "idle") {
+    clearErrors();
+    lastResult = null;
     statusBadge.className = "badge badge-ok";
     statusBadge.textContent = "Ready";
-    statusText.textContent = "Enter a YouTube URL to generate a command.";
+    statusText.textContent = payload.message || "Enter a YouTube URL to generate a command.";
     cmdText.innerHTML = '<code class="lang-cmd">Paste a YouTube URL to generate your command...</code>';
     renderSummary(null);
     setActionButtonsEnabled(false);
-    lastResult = null;
     return;
   }
 
-  if (!ok) {
+  if (nextState === "debouncing" || nextState === "loading") {
+    statusBadge.className = "badge badge-ok";
+    statusBadge.textContent = nextState === "loading" ? "Generating" : "Pending";
+    statusText.textContent = nextState === "loading" ? "Validating and building command..." : "Waiting for input...";
+    return;
+  }
+
+  if (nextState === "error") {
+    clearErrors();
+    lastResult = null;
+    const errors = payload.errors || {};
     statusBadge.className = "badge badge-err";
     statusBadge.textContent = "Invalid";
-    const all = body.errors && body.errors.__all__ ? body.errors.__all__[0] : null;
-    const firstField = body.errors ? Object.values(body.errors)[0]?.[0] : null;
+    const all = errors.__all__ ? errors.__all__[0] : null;
+    const firstField = Object.values(errors)[0]?.[0] || null;
     const msg = all ? (all.message || all) : firstField ? (firstField.message || firstField) : "Validation failed";
     statusText.textContent = msg;
     cmdText.innerHTML = '<code class="lang-cmd">—</code>';
-    showErrors(body.errors);
+    showErrors(errors);
     renderSummary(null);
     setActionButtonsEnabled(false);
-    lastResult = null;
     return;
   }
 
-  lastResult = body;
-  cmdText.innerHTML = '<code class="lang-cmd">' + highlight(body.command) + "</code>";
-  const hasWarnings = body.warnings && body.warnings.length > 0;
+  // "valid" or "warning"
+  clearErrors();
+  lastResult = payload;
+  cmdText.innerHTML = '<code class="lang-cmd">' + highlight(payload.command) + "</code>";
+  const hasWarnings = payload.warnings && payload.warnings.length > 0;
   statusBadge.className = hasWarnings ? "badge badge-warn" : "badge badge-ok";
   statusBadge.textContent = hasWarnings ? "Warning" : "Valid";
-  statusText.textContent = hasWarnings ? body.warnings.join(" ") : "Ready to copy.";
-  renderSummary(body.summary);
-  renderExplanation(body);
+  statusText.textContent = hasWarnings ? payload.warnings.join(" ") : "Ready to copy.";
+  renderSummary(payload.summary);
+  renderExplanation(payload);
   setActionButtonsEnabled(true);
+}
+
+function renderResult(ok, body) {
+  const s = gatherSettings();
+  const hasInput = s.scope === "batch" ? s.batch_urls.length > 0 : Boolean(s.url.trim());
+  if (!hasInput) {
+    transitionPreview("idle", {
+      message: s.scope === "batch"
+        ? "Enter one or more YouTube URLs to generate a batch command."
+        : "Enter a YouTube URL to generate a command.",
+    });
+    return;
+  }
+  if (!ok) {
+    transitionPreview("error", body);
+    return;
+  }
+  const hasWarnings = body.warnings && body.warnings.length > 0;
+  transitionPreview(hasWarnings ? "warning" : "valid", body);
 }
 
 function triggerGenerate() {
   const s = gatherSettings();
-  if (!s.url.trim()) {
+  const hasInput = s.scope === "batch" ? s.batch_urls.length > 0 : Boolean(s.url.trim());
+  if (!hasInput) {
     API.cancel();
-    renderResult(false, { errors: {} });
+    transitionPreview("idle", {
+      message: s.scope === "batch"
+        ? "Enter one or more YouTube URLs to generate a batch command."
+        : "Enter a YouTube URL to generate a command.",
+    });
     return;
   }
-  API.generate(s, renderResult);
+  API.generate(s, renderResult, (apiState) => transitionPreview(apiState));
 }
 
 // ------------------------------------------------------------------ paste / copy / export / reset
@@ -473,11 +867,7 @@ $("#btn-paste-url")?.addEventListener("click", async () => {
 $("#btn-copy")?.addEventListener("click", async () => {
   if (!lastResult) return;
   const ok = await Clipboard.copy(lastResult.command);
-  const notice = $("#copy-notice");
-  notice.className = ok ? "notice-banner notice-success" : "notice-banner notice-warning";
-  notice.textContent = ok ? "Command copied to clipboard." : "Copy failed — select the command text manually.";
-  notice.style.display = "";
-  setTimeout(() => { notice.style.display = "none"; }, 2200);
+  showCopyNotice(ok ? "Command copied to clipboard." : "Copy failed — select the command text manually.", ok);
 });
 
 $("#btn-download-txt")?.addEventListener("click", () => {
@@ -552,9 +942,7 @@ $$("#quick-tools .tool-copy").forEach((btn) => {
     const cmd = btn.dataset.cmd;
     if (!cmd) return;
     await Clipboard.copy(cmd);
-    const orig = btn.textContent;
-    btn.textContent = "Copied!";
-    setTimeout(() => { btn.textContent = orig; }, 1200);
+    setTemporaryButtonLabel(btn, "Copied!");
   });
 });
 
@@ -598,8 +986,7 @@ function updateUrlTools() {
     btn.textContent = "Copy";
     btn.addEventListener("click", async () => {
       await Clipboard.copy(t.cmd);
-      btn.textContent = "Copied!";
-      setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+      setTemporaryButtonLabel(btn, "Copied!");
     });
 
     row.appendChild(info);
@@ -716,8 +1103,7 @@ function renderHistory() {
     btnCopy.textContent = "Copy";
     btnCopy.addEventListener("click", async () => {
       await Clipboard.copy(e.command);
-      btnCopy.textContent = "Copied!";
-      setTimeout(() => { btnCopy.textContent = "Copy"; }, 1200);
+      setTemporaryButtonLabel(btnCopy, "Copied!");
     });
 
     const btnDel = document.createElement("button");
@@ -757,20 +1143,106 @@ $("#btn-save-history")?.addEventListener("click", () => {
     settings: gatherSettings(),
   });
   renderHistory();
-  const b = $("#btn-save-history");
-  const orig = b.textContent;
-  b.textContent = "Saved!";
-  setTimeout(() => { b.textContent = orig; }, 1200);
+  setTemporaryButtonLabel($("#btn-save-history"), "Saved!");
 });
 
-// ------------------------------------------------------------------ init
-form.addEventListener("input", triggerGenerate);
-form.addEventListener("change", (ev) => {
-  if (ev.target.name === "skip_existing" && ev.target.checked) {
-    setCheckbox("overwrite", false);
-  } else if (ev.target.name === "overwrite" && ev.target.checked) {
-    setCheckbox("skip_existing", false);
+// ------------------------------------------------------------------ batch, range & playlist filter events
+$("#batch_urls_input")?.addEventListener("input", () => {
+  updateBatchStats();
+  triggerGenerate();
+});
+
+$("#btn-batch-import")?.addEventListener("click", () => $("#batch_txt_import")?.click());
+$("#batch_txt_import")?.addEventListener("change", (ev) => {
+  const file = ev.target.files?.[0];
+  if (!file || file.size > 1024 * 1024) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const existing = getBatchLines();
+    const imported = String(reader.result || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const merged = existing.concat(imported).slice(0, 100);
+    $("#batch_urls_input").value = merged.join("\n");
+    updateBatchStats();
+    triggerGenerate();
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+});
+
+$("#btn-batch-dedupe")?.addEventListener("click", () => {
+  const unique = Array.from(new Set(getBatchLines()));
+  $("#batch_urls_input").value = unique.join("\n");
+  updateBatchStats();
+  triggerGenerate();
+});
+
+$("#btn-batch-clear")?.addEventListener("click", () => {
+  $("#batch_urls_input").value = "";
+  updateBatchStats();
+  triggerGenerate();
+});
+
+$("#btn-batch-export")?.addEventListener("click", () => {
+  const lines = (lastResult && Array.isArray(lastResult.normalized_urls) && lastResult.normalized_urls.length)
+    ? lastResult.normalized_urls
+    : getBatchLines().filter(isLikelyYouTubeVideoUrl);
+  if (!lines.length) return;
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "urls.txt";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+$("#btn-add-range")?.addEventListener("click", () => {
+  if (sectionsState.length >= 20) return;
+  const last = sectionsState[sectionsState.length - 1] || { end_h: 0, end_m: 1, end_s: 0 };
+  const sh = last.end_h || 0;
+  const sm = last.end_m || 0;
+  const ss = last.end_s || 0;
+  const endTotal = sh * 3600 + sm * 60 + ss + 60;
+  sectionsState.push({
+    start_h: sh,
+    start_m: sm,
+    start_s: ss,
+    end_h: Math.floor(endTotal / 3600),
+    end_m: Math.floor((endTotal % 3600) / 60),
+    end_s: endTotal % 60,
+  });
+  updateVisibility(gatherSettings());
+  triggerGenerate();
+});
+
+$("#btn-clear-pl-filters")?.addEventListener("click", () => {
+  for (const id of ["#pl_min_duration", "#pl_max_duration", "#pl_date_after", "#pl_date_before", "#pl_title_include", "#pl_title_exclude", "#pl_min_views", "#pl_max_views"]) {
+    const el = $(id);
+    if (el) el.value = "";
   }
+  if ($("#pl_duration_unit")) $("#pl_duration_unit").value = "seconds";
+  if ($("#pl_live_status")) $("#pl_live_status").value = "all";
+  updatePlaylistFiltersSummary();
+  triggerGenerate();
+});
+
+const EXCLUSIVE_CHECKBOX_PAIRS = {
+  skip_existing: "overwrite",
+  overwrite: "skip_existing",
+  playlist_reverse: "playlist_random",
+  playlist_random: "playlist_reverse",
+};
+
+// ------------------------------------------------------------------ init
+form.addEventListener("input", () => {
+  updatePlaylistFiltersSummary();
+  triggerGenerate();
+});
+form.addEventListener("change", (ev) => {
+  if (ev.target && ev.target.checked && EXCLUSIVE_CHECKBOX_PAIRS[ev.target.name]) {
+    setCheckbox(EXCLUSIVE_CHECKBOX_PAIRS[ev.target.name], false);
+  }
+  updatePlaylistFiltersSummary();
   updateVisibility(gatherSettings());
   triggerGenerate();
 });
@@ -778,6 +1250,8 @@ form.addEventListener("change", (ev) => {
 urlInput.addEventListener("input", updateUrlTools);
 
 API.fetchOptions().finally(() => {
+  updateBatchStats();
+  updatePlaylistFiltersSummary();
   updateVisibility(gatherSettings());
   updateUrlTools();
   renderHistory();

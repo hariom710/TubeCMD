@@ -114,4 +114,64 @@
       <p class="field-hint">Never artificially increases frame rate.</p>
     </div>
   </div>
+
+  <div class="grid grid-2" id="group-source-audio" style="margin-top:16px">
+    <div class="field-group">
+      <label class="field-label" for="source_audio_bitrate">Source audio quality (Video + Audio)</label>
+      <select id="source_audio_bitrate" name="source_audio_bitrate" class="input">
+        <option value="best">Best available (default)</option>
+        <option value="256">Maximum 256 kbps</option>
+        <option value="192">Maximum 192 kbps</option>
+        <option value="160">Maximum 160 kbps</option>
+        <option value="128">Maximum 128 kbps</option>
+        <option value="96">Maximum 96 kbps</option>
+        <option value="64">Maximum 64 kbps</option>
+        <option value="48">Maximum 48 kbps</option>
+        <option value="32">Maximum 32 kbps</option>
+      </select>
+      <p class="field-hint">Filters YouTube&apos;s source audio stream without re-encoding.</p>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="source_audio_policy">Audio bitrate policy</label>
+      <select id="source_audio_policy" name="source_audio_policy" class="input">
+        <option value="fallback">Fallback if unavailable (recommended)</option>
+        <option value="strict">Strict (only matching bitrate)</option>
+      </select>
+      <p class="field-hint">Fallback prefers your limit, but may exceed it if no matching stream exists.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-2" id="group-audio-language" style="margin-top:16px">
+    <div class="field-group">
+      <label class="field-label" for="audio_language">Audio language (dubbed / multi-track)</label>
+      <select id="audio_language" name="audio_language" class="input">
+        <option value="automatic">Automatic (default)</option>
+        <option value="en">English (en)</option>
+        <option value="hi">Hindi (hi)</option>
+        <option value="mr">Marathi (mr)</option>
+        <option value="ja">Japanese (ja)</option>
+        <option value="ko">Korean (ko)</option>
+        <option value="zh">Chinese (zh)</option>
+        <option value="es">Spanish (es)</option>
+        <option value="fr">French (fr)</option>
+        <option value="de">German (de)</option>
+        <option value="ta">Tamil (ta)</option>
+        <option value="te">Telugu (te)</option>
+        <option value="bn">Bengali (bn)</option>
+        <option value="pt">Portuguese (pt)</option>
+        <option value="ar">Arabic (ar)</option>
+      </select>
+      <p class="field-hint">Selects an existing dubbed/original track if offered by YouTube.</p>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="audio_language_policy">Language policy</label>
+      <select id="audio_language_policy" name="audio_language_policy" class="input">
+        <option value="prefer">Prefer selected, fallback to available</option>
+        <option value="strict">Strict selected language only</option>
+      </select>
+      <p class="field-hint">Unknown language metadata is not treated as a match.</p>
+    </div>
+  </div>
 </section>

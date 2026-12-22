@@ -1,4 +1,4 @@
-﻿"""
+"""
 Django form validating the structured settings submitted to /api/generate/.
 """
 from django import forms
@@ -11,12 +11,14 @@ from .validators import (
     FilenameTemplateValidator,
     PlaylistItemsValidator,
     NonNegativeIntegerValidator,
+    SafeKeywordValidator,
+    validate_download_sections,
+    validate_batch_urls,
 )
 
 
 class TubeCMDForm(forms.Form):
-    url = forms.CharField(required=True, max_length=2048,
-                          validators=[YouTubeURLValidator()])
+    url = forms.CharField(required=False, max_length=2048)
     scope = forms.ChoiceField(required=False,
                               choices=[(s, s) for s in sorted(constants.SCOPES)],
                               initial=constants.SCOPE_SINGLE)
@@ -93,6 +95,76 @@ class TubeCMDForm(forms.Form):
                                      choices=[(c, c.upper()) for c in sorted(constants.TARGET_SHELLS)],
                                      initial=constants.TARGET_SHELL_CMD)
 
+    # Feature 1: Independent source audio quality
+    source_audio_bitrate = forms.ChoiceField(
+        required=False,
+        choices=[(k, k) for k in sorted(constants.SOURCE_AUDIO_BITRATES)],
+        initial="best",
+    )
+    source_audio_policy = forms.ChoiceField(
+        required=False,
+        choices=[(p, p) for p in sorted(constants.SOURCE_AUDIO_POLICIES)],
+        initial="fallback",
+    )
+
+    # Feature 2: Timestamp-based section downloading
+    range_mode = forms.ChoiceField(
+        required=False,
+        choices=[(r, r) for r in sorted(constants.RANGE_MODES)],
+        initial="entire",
+    )
+    download_sections = forms.JSONField(required=False)
+    precise_cutting = forms.BooleanField(required=False, initial=False)
+
+    # Feature 3: Multiple YouTube URL batch downloading
+    batch_urls = forms.JSONField(required=False)
+    batch_mode = forms.ChoiceField(
+        required=False,
+        choices=[(b, b) for b in sorted(constants.BATCH_MODES)],
+        initial="direct",
+    )
+    batch_file_path = forms.CharField(
+        required=False,
+        max_length=260,
+        validators=[OutputPathValidator()],
+    )
+
+    # Feature 4: Audio language selection
+    audio_language = forms.ChoiceField(
+        required=False,
+        choices=sorted(constants.AUDIO_LANGUAGES.items()),
+        initial="automatic",
+    )
+    audio_language_policy = forms.ChoiceField(
+        required=False,
+        choices=[(p, p) for p in sorted(constants.AUDIO_LANGUAGE_POLICIES)],
+        initial="prefer",
+    )
+
+    # Feature 5: Advanced playlist filtering
+    pl_min_duration = forms.IntegerField(required=False, min_value=0, max_value=864000)
+    pl_max_duration = forms.IntegerField(required=False, min_value=0, max_value=864000)
+    pl_duration_unit = forms.ChoiceField(
+        required=False,
+        choices=[(u, u) for u in sorted(constants.DURATION_UNITS)],
+        initial="seconds",
+    )
+    pl_date_after = forms.DateField(required=False, input_formats=["%Y-%m-%d", "%Y%m%d"])
+    pl_date_before = forms.DateField(required=False, input_formats=["%Y-%m-%d", "%Y%m%d"])
+    pl_title_include = forms.CharField(
+        required=False, max_length=100, validators=[SafeKeywordValidator()]
+    )
+    pl_title_exclude = forms.CharField(
+        required=False, max_length=100, validators=[SafeKeywordValidator()]
+    )
+    pl_min_views = forms.IntegerField(required=False, min_value=0, max_value=10_000_000_000)
+    pl_max_views = forms.IntegerField(required=False, min_value=0, max_value=10_000_000_000)
+    pl_live_status = forms.ChoiceField(
+        required=False,
+        choices=[(s, s) for s in sorted(constants.LIVE_STATUS_FILTERS)],
+        initial="all",
+    )
+
     def clean_speed_limit(self):
         return self._clean_size(self.cleaned_data.get("speed_limit"))
 
@@ -118,5 +190,54 @@ class TubeCMDForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        # Contradictory options: skip_existing vs overwrite -> non-field warning handled in engine.
+        scope = cleaned.get("scope") or constants.SCOPE_SINGLE
+
+        # URL vs Batch URLs
+        if scope == constants.SCOPE_BATCH:
+            raw_batch = cleaned.get("batch_urls")
+            if raw_batch is None:
+                raw_batch = []
+            try:
+                cleaned["batch_urls"] = validate_batch_urls(raw_batch)
+            except ValidationError as exc:
+                self.add_error("batch_urls", exc)
+        else:
+            raw_url = (cleaned.get("url") or "").strip()
+            if not raw_url:
+                self.add_error("url", ValidationError("A YouTube URL is required.", code="required"))
+            else:
+                try:
+                    cleaned["url"] = YouTubeURLValidator()(raw_url)
+                except ValidationError as exc:
+                    self.add_error("url", exc)
+
+        # Download sections (only active in single-video scope)
+        range_mode = cleaned.get("range_mode") or "entire"
+        if scope == constants.SCOPE_SINGLE and range_mode != "entire":
+            try:
+                cleaned["download_sections"] = validate_download_sections(
+                    cleaned.get("download_sections"), range_mode
+                )
+            except ValidationError as exc:
+                self.add_error("download_sections", exc)
+        else:
+            cleaned["download_sections"] = []
+
+        # Playlist filters cross-field validation
+        if scope == constants.SCOPE_PLAYLIST:
+            min_d = cleaned.get("pl_min_duration")
+            max_d = cleaned.get("pl_max_duration")
+            if min_d is not None and max_d is not None and min_d > max_d:
+                self.add_error("pl_min_duration", "Minimum duration cannot exceed maximum duration.")
+
+            min_v = cleaned.get("pl_min_views")
+            max_v = cleaned.get("pl_max_views")
+            if min_v is not None and max_v is not None and min_v > max_v:
+                self.add_error("pl_min_views", "Minimum views cannot exceed maximum views.")
+
+            d_after = cleaned.get("pl_date_after")
+            d_before = cleaned.get("pl_date_before")
+            if d_after and d_before and d_after > d_before:
+                self.add_error("pl_date_after", "Start date cannot be after end date.")
+
         return cleaned
