@@ -1,0 +1,104 @@
+/* ==========================================================================
+   TubeCMD — Theme System (Light default / Dark / System)
+   Apple-inspired neutral surfaces with refined blue accent
+   ========================================================================== */
+
+:root,
+html[data-theme="light"] {
+  --bg: #FFFFFF;
+  --bg-secondary: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #F5F5F7;
+  --surface-hover: #ECECF0;
+  --code-bg: #F5F5F7;
+  --code-bar: #EBEBF0;
+  --text: #1D1D1F;
+  --text-dim: #6E6E73;
+  --text-dimmed: #86868B;
+  --border: #E8E8ED;
+  --border-strong: #D2D2D7;
+  --accent: #0071E3;
+  --accent-hover: #0077ED;
+  --accent-tint: rgba(0, 113, 227, 0.08);
+  --accent-border: rgba(0, 113, 227, 0.45);
+  --success: #248A3D;
+  --success-tint: rgba(36, 138, 61, 0.1);
+  --warning: #B25000;
+  --warning-tint: rgba(178, 80, 0, 0.1);
+  --danger: #D70015;
+  --danger-tint: rgba(215, 0, 21, 0.08);
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
+  --syntax-flag: #0071E3;
+  --syntax-string: #248A3D;
+  --color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #111111;
+  --bg-secondary: #1C1C1E;
+  --surface: #242426;
+  --surface-2: #1C1C1E;
+  --surface-hover: #2C2C2E;
+  --code-bg: #1C1C1E;
+  --code-bar: #2C2C2E;
+  --text: #F5F5F7;
+  --text-dim: #98989D;
+  --text-dimmed: #8E8E93;
+  --border: #38383A;
+  --border-strong: #48484A;
+  --accent: #0A84FF;
+  --accent-hover: #409CFF;
+  --accent-tint: rgba(10, 132, 255, 0.14);
+  --accent-border: rgba(10, 132, 255, 0.55);
+  --success: #30D158;
+  --success-tint: rgba(48, 209, 88, 0.14);
+  --warning: #FF9F0A;
+  --warning-tint: rgba(255, 159, 10, 0.14);
+  --danger: #FF453A;
+  --danger-tint: rgba(255, 69, 58, 0.14);
+  --header-bg: rgba(17, 17, 17, 0.85);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+  --syntax-flag: #64D2FF;
+  --syntax-string: #30D158;
+  --color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    --bg: #111111;
+    --bg-secondary: #1C1C1E;
+    --surface: #242426;
+    --surface-2: #1C1C1E;
+    --surface-hover: #2C2C2E;
+    --code-bg: #1C1C1E;
+    --code-bar: #2C2C2E;
+    --text: #F5F5F7;
+    --text-dim: #98989D;
+    --text-dimmed: #8E8E93;
+    --border: #38383A;
+    --border-strong: #48484A;
+    --accent: #0A84FF;
+    --accent-hover: #409CFF;
+    --accent-tint: rgba(10, 132, 255, 0.14);
+    --accent-border: rgba(10, 132, 255, 0.55);
+    --success: #30D158;
+    --success-tint: rgba(48, 209, 88, 0.14);
+    --warning: #FF9F0A;
+    --warning-tint: rgba(255, 159, 10, 0.14);
+    --danger: #FF453A;
+    --danger-tint: rgba(255, 69, 58, 0.14);
+    --header-bg: rgba(17, 17, 17, 0.85);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+    --syntax-flag: #64D2FF;
+    --syntax-string: #30D158;
+    --color-scheme: dark;
+  }
+}
+
+html {
+  color-scheme: var(--color-scheme);
+}

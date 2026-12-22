@@ -1,0 +1,117 @@
+<section class="card settings-section" id="section-video">
+  <div class="section-head">
+    <h2 class="section-title">Output Mode &amp; Quality</h2>
+    <p class="section-desc">Choose what to download. Relevant settings appear automatically.</p>
+  </div>
+
+  <div class="field-group">
+    <span class="field-label">Download type</span>
+    <div class="selection-grid selection-grid-3" role="radiogroup" aria-label="Download type">
+      <label class="selection-card">
+        <input type="radio" name="download_type" value="video_audio" checked>
+        <div class="selection-card-top">
+          <span class="selection-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg>
+          </span>
+          <span class="selection-card-check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <span class="selection-card-title">Video + Audio</span>
+        <span class="selection-card-desc">Merged video and audio in one file.</span>
+      </label>
+
+      <label class="selection-card">
+        <input type="radio" name="download_type" value="audio_only">
+        <div class="selection-card-top">
+          <span class="selection-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </span>
+          <span class="selection-card-check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <span class="selection-card-title">Audio Only</span>
+        <span class="selection-card-desc">Extract audio track (MP3 default).</span>
+      </label>
+
+      <label class="selection-card">
+        <input type="radio" name="download_type" value="video_only">
+        <div class="selection-card-top">
+          <span class="selection-card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </span>
+          <span class="selection-card-check" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <span class="selection-card-title">Video Only</span>
+        <span class="selection-card-desc">Silent video stream without audio.</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="field-group" id="group-resolution" data-type="video_audio video_only">
+      <label class="field-label" for="resolution">Maximum resolution</label>
+      <select id="resolution" name="resolution" class="input">
+        <option value="best">Best available</option>
+        <option value="4320">8K UHD (4320p)</option>
+        <option value="2160">4K UHD (2160p)</option>
+        <option value="1440">2K QHD (1440p)</option>
+        <option value="1080">Full HD (1080p)</option>
+        <option value="720">HD (720p)</option>
+        <option value="480">SD (480p)</option>
+        <option value="360">Low (360p)</option>
+        <option value="240">Very low (240p)</option>
+        <option value="144">Minimum (144p)</option>
+      </select>
+      <p class="field-hint">Uses yt-dlp height filters; falls back to best suitable lower resolution if unavailable.</p>
+    </div>
+
+    <div class="field-group" id="group-container" data-type="video_audio video_only">
+      <label class="field-label" for="container">Output container</label>
+      <select id="container" name="container" class="input">
+        <option value="mp4">MP4 (default)</option>
+        <option value="mkv">MKV</option>
+        <option value="webm">WEBM</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-group" id="group-output-handling" data-type="video_audio video_only">
+    <span class="field-label">Output handling</span>
+    <div class="segmented-control" role="radiogroup" aria-label="Output handling">
+      <label class="segment"><input type="radio" name="output_handling" value="preserve" checked> <span>Preserve quality (remux)</span></label>
+      <label class="segment"><input type="radio" name="output_handling" value="convert"> <span>Convert to format (re-encode)</span></label>
+    </div>
+    <p class="field-hint">Preserve quality avoids video re-encoding. Convert permits re-encoding (slower, possible quality loss).</p>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="field-group" id="group-codec" data-type="video_audio video_only">
+      <label class="field-label" for="video_codec">Video codec preference</label>
+      <select id="video_codec" name="video_codec" class="input">
+        <option value="automatic">Automatic / Best available</option>
+        <option value="h264">H.264 (AVC)</option>
+        <option value="h265">H.265 (HEVC)</option>
+        <option value="av1">AV1</option>
+        <option value="vp9">VP9</option>
+      </select>
+      <p class="field-hint">MP4 + H.264 + AAC offers maximum compatibility.</p>
+    </div>
+
+    <div class="field-group" id="group-fps" data-type="video_audio video_only">
+      <label class="field-label" for="frame_rate">Maximum frame rate</label>
+      <select id="frame_rate" name="frame_rate" class="input">
+        <option value="automatic">Automatic</option>
+        <option value="24">Maximum 24 FPS</option>
+        <option value="25">Maximum 25 FPS</option>
+        <option value="30">Maximum 30 FPS</option>
+        <option value="50">Maximum 50 FPS</option>
+        <option value="60">Maximum 60 FPS</option>
+      </select>
+      <p class="field-hint">Never artificially increases frame rate.</p>
+    </div>
+  </div>
+</section>

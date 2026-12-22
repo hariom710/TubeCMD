@@ -1,0 +1,541 @@
+
+# FRONTEND UI/UX — PREMIUM APPLE-INSPIRED DESIGN SYSTEM
+
+## 1. Design objective
+
+Build TubeCMD with an original, minimal, premium Apple-inspired visual identity.
+
+Achieve premium visual quality through typography, spacing, alignment, colors, component consistency and usability.
+
+The website must look expensive while remaining lightweight, simple and easy to maintain.
+
+Do not copy Apple's proprietary website interface exactly.
+
+## 2. Preserve technology stack
+
+Use:
+
+- Django Templates
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Django JSON APIs
+- Lightweight SVG or Lucide icons
+
+Do not introduce React, Next.js, Vue, Tailwind CSS or unnecessary frontend frameworks.
+
+Preserve all backend architecture, API contracts, features and command-generation functionality described in the master specification.
+
+## 3. Design philosophy
+
+Prioritize:
+
+- Simplicity
+- Clarity
+- Premium typography
+- Generous whitespace
+- Consistent spacing
+- Clean layouts
+- Subtle borders
+- Refined neutral colors
+- Functional components
+- Excellent usability
+- Visual consistency
+
+Every element must serve a functional purpose.
+
+Avoid unnecessary decorative sections, badges, visual effects and marketing content.
+
+## 4. Color system
+
+### Light theme — default
+
+| Element | Color |
+|---|---|
+| Page background | #FFFFFF |
+| Secondary background | #F5F5F7 |
+| Card background | #FFFFFF |
+| Primary text | #1D1D1F |
+| Secondary text | #6E6E73 |
+| Muted text | #86868B |
+| Border | #E8E8ED |
+| Primary accent | #0071E3 |
+| Button hover | #0077ED |
+| Success | #248A3D |
+| Error | #D70015 |
+
+### Dark theme
+
+| Element | Color |
+|---|---|
+| Page background | #111111 |
+| Secondary background | #1C1C1E |
+| Card background | #242426 |
+| Primary text | #F5F5F7 |
+| Secondary text | #98989D |
+| Border | #38383A |
+| Primary accent | #0A84FF |
+| Success | #30D158 |
+| Error | #FF453A |
+
+Implement all colors as reusable CSS custom properties.
+
+Verify accessibility contrast, especially for smaller text and interactive controls.
+
+Support light mode, dark mode and system appearance.
+
+Do not use neon colors, cyberpunk themes, excessive gradients or colorful backgrounds.
+
+## 5. Typography
+
+Use this system font stack:
+
+```css
+font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+```
+
+Typography hierarchy:
+
+- Main heading: 44–64px, bold.
+- Section heading: 24–32px, semibold.
+- Card heading: 18–20px, semibold.
+- Body text: 15–17px.
+- Form labels: 14–15px, medium weight.
+- Secondary descriptions: 13–14px.
+- Command preview: monospace, 14px.
+
+Use responsive CSS clamp() values where appropriate.
+
+Use precise letter spacing, comfortable line heights and clear hierarchy.
+
+Avoid loading unnecessary external fonts.
+
+## 6. Navigation bar
+
+Create a clean, minimal navigation bar.
+
+Left side:
+
+- Original TubeCMD logo
+- TubeCMD product name
+
+Right side:
+
+- Generator
+- Quick Tools
+- History
+- Help
+- Theme switcher
+
+Use a compact layout with a subtle bottom border.
+
+On mobile, collapse navigation into an accessible menu.
+
+Do not add unnecessary account buttons or login options.
+
+## 7. Hero section
+
+Create a centered, product-focused header.
+
+Main heading:
+
+**Your downloads. Your command.**
+
+Subtitle:
+
+Generate customized yt-dlp commands for YouTube videos, audio and playlists.
+
+Use generous whitespace and minimal visual decoration.
+
+The generator workspace must be immediately accessible beneath the hero section.
+
+Do not create a long marketing landing page before the functional tool.
+
+## 8. Main generator workspace
+
+Create a responsive two-column desktop layout.
+
+Maximum content width: approximately 1280px.
+
+Left column: approximately 60%.
+
+Right column: approximately 40%.
+
+### Left column
+
+Organize settings into clean white or neutral cards:
+
+- YouTube source
+- Download scope
+- Output format
+- Quality settings
+- Playlist configuration
+- File and folder settings
+- Subtitle settings
+- Metadata settings
+- Advanced settings
+
+### Right column
+
+Create a sticky command workspace containing:
+
+- Generated command
+- Copy Command button
+- Save Command button
+- TXT export
+- BAT export
+- Configuration summary
+- Validation messages
+- Relevant compatibility warnings
+
+Use a light-grey code preview in light mode and a dark neutral preview in dark mode.
+
+Do not use a neon terminal theme.
+
+The generated command should be easy to read, select, wrap and copy.
+
+## 9. Selection cards
+
+Use premium selectable cards for the primary options.
+
+### Download scope
+
+- Single Video
+- Playlist
+
+### Output mode
+
+- Video + Audio
+- Audio Only
+- Video Only
+
+Each selection card must contain:
+
+- Simple monochrome line icon
+- Clear title
+- Short useful description
+- Selected-state indicator
+
+Selected cards should use a subtle blue-tinted background and blue border.
+
+Avoid large, colorful illustrations.
+
+## 10. Dynamic configuration
+
+Display only settings relevant to the user's current selection.
+
+Examples:
+
+- Playlist options appear only when Playlist is selected.
+- Video resolution appears only for video download modes.
+- Audio bitrate appears only for relevant audio formats.
+- Subtitle embedding appears only for compatible containers.
+- Advanced options remain collapsed by default.
+
+Use simple CSS transitions lasting approximately 150–200ms.
+
+Do not reload the page when a setting changes.
+
+Do not display irrelevant or unsupported controls.
+
+## 11. Component design system
+
+Create reusable styles for:
+
+- Buttons
+- Inputs
+- Select menus
+- Cards
+- Radio buttons
+- Checkboxes
+- Segmented controls
+- Accordions
+- Tabs
+- Tooltips
+- Dialogs
+- Toast notifications
+- Command preview
+- Validation alerts
+- Preset cards
+- Export controls
+
+### Border radius
+
+- Inputs: 12px
+- Buttons: 12px
+- Cards: 20px
+- Dialogs: 20–24px
+- Segmented controls: 10px
+- Badges, where necessary: pill-shaped
+
+### Spacing
+
+Use a consistent spacing scale:
+
+```text
+4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px
+```
+
+Use subtle shadows only when they improve visual hierarchy.
+
+Avoid excessive nested cards.
+
+## 12. Primary buttons
+
+Use the blue accent color for primary actions.
+
+Primary actions include:
+
+- Copy Command
+- Generate Command when manual generation is used
+- Export Command where appropriate
+
+Use neutral secondary buttons for:
+
+- Reset
+- Paste URL
+- Save to History
+- View Details
+
+All buttons must support:
+
+- Hover state
+- Active state
+- Focus state
+- Disabled state
+- Loading state when genuinely needed
+
+## 13. Quick presets
+
+Create a compact preset section with selectable chips or cards.
+
+Include:
+
+- Best Quality
+- 4K Video
+- 1080p Video
+- 720p Video
+- Mobile MP4
+- Best MP3
+- Playlist MP4
+- Playlist MP3
+
+All presets from the full feature specification must remain accessible.
+
+Selecting a preset must immediately configure the relevant fields and generate the corresponding command.
+
+Avoid excessive card sizes.
+
+## 14. Advanced settings
+
+Use accessible accordions grouped logically:
+
+- Video and Audio
+- Playlist
+- Subtitles
+- Metadata
+- Download Behavior
+- File Handling
+
+The default interface should remain simple for beginners while all advanced functionality remains available.
+
+Do not permanently hide or remove features to achieve minimalism.
+
+## 15. Command history
+
+Design command history as a clean, searchable list.
+
+Each history item should display:
+
+- Download type
+- Output format
+- Quality
+- Saved date
+- Command preview
+- Copy action
+- Restore configuration
+- Delete action
+
+Use an accessible confirmation dialog before clearing all history.
+
+Do not create a complex dashboard for browser-local history.
+
+## 16. Help and quick tools
+
+Provide a compact help panel explaining:
+
+1. Install yt-dlp.
+2. Install FFmpeg.
+3. Paste a YouTube URL.
+4. Configure download options.
+5. Copy the generated command.
+6. Run the command in Windows CMD.
+
+Include useful command shortcuts with copy buttons.
+
+Do not overwhelm the main workspace with long explanations.
+
+## 17. Animations and interactions
+
+Use CSS-only visual transitions.
+
+Allowed:
+
+- Subtle hover effects
+- Button active states
+- Focus transitions
+- Basic accordion transitions
+- Dropdown transitions
+- Toast appearance
+- Smooth theme transitions
+- Smooth anchor scrolling
+
+Maximum normal transition duration: approximately 150–200ms.
+
+Respect prefers-reduced-motion.
+
+Strictly prohibited:
+
+- Three.js
+- React Three Fiber
+- GSAP
+- Framer Motion
+- Motion
+- Lenis
+- WebGL
+- 3D effects
+- Parallax
+- Scroll-triggered animations
+- Particle backgrounds
+- Animated gradients
+- Complex animation libraries
+- Heavy glassmorphism
+- Unnecessary loading sequences
+
+Do not add animation dependencies.
+
+## 18. Responsive design
+
+Support:
+
+- Mobile phones
+- Tablets
+- Laptops
+- Desktop monitors
+- Ultrawide displays
+
+Test at minimum these viewport widths:
+
+```text
+320px
+375px
+430px
+768px
+1024px
+1280px
+1440px
+1920px
+```
+
+Requirements:
+
+- No horizontal overflow.
+- No clipped text.
+- No overlapping components.
+- Touch-friendly buttons.
+- Properly wrapping generated commands.
+- Appropriate navigation behavior.
+- Responsive typography.
+- Easily accessible copy functionality.
+- Consistent spacing.
+
+On mobile, use a single-column layout and disable sticky positioning where it obstructs content.
+
+## 19. Performance
+
+Frontend performance is a high priority.
+
+- Minimize JavaScript.
+- Use native HTML controls where appropriate.
+- Prefer CSS for styling.
+- Avoid external font downloads.
+- Avoid unnecessary HTTP requests.
+- Avoid large image assets.
+- Avoid unnecessary frontend dependencies.
+- Debounce API requests.
+- Prevent stale API responses.
+- Avoid unnecessary DOM updates.
+- Keep the initial page loading fast.
+
+Do not sacrifice functionality to improve performance.
+
+## 20. Accessibility
+
+Implement:
+
+- Semantic HTML
+- Accessible labels
+- Keyboard navigation
+- Visible focus indicators
+- Accessible dropdowns
+- Accessible accordions
+- Accessible dialogs
+- ARIA live regions
+- Sufficient color contrast
+- Reduced-motion support
+
+Do not rely on color alone to communicate selection, success or error states.
+
+## 21. Documentation
+
+Create or update:
+
+```text
+docs/DESIGN_SYSTEM.md
+```
+
+Document:
+
+- Color tokens
+- Typography scale
+- Spacing scale
+- Components
+- Border radii
+- Responsive layout rules
+- Theme behavior
+- Accessibility standards
+- Allowed transitions
+- Prohibited animation dependencies
+
+Add permanent design-preservation rules to AGENTS.md.
+
+## 22. Final acceptance criteria
+
+The finished frontend must:
+
+- Look premium and Apple-inspired.
+- Have an original visual identity.
+- Use clean white and neutral grey surfaces.
+- Use refined blue accent colors.
+- Support light, dark and system themes.
+- Have polished typography and alignment.
+- Be fully responsive.
+- Remain lightweight.
+- Have subtle CSS-only visual interactions.
+- Preserve every backend feature.
+- Preserve every command-generation option.
+- Have no nonfunctional controls.
+- Pass relevant automated and browser tests.
+
+**FINAL DESIGN GOAL:**
+
+Make TubeCMD look expensive, elegant and professional while keeping its implementation simple.
+
+Premium design must come from excellent typography, spacing, alignment, colors and component consistency — not complex animations or visual effects.
+
+This design specification supersedes all earlier references to neon-green accents, cyberpunk styling, terminal-inspired dashboards and dark-only interfaces.

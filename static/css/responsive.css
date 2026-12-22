@@ -1,0 +1,96 @@
+/* ==========================================================================
+   TubeCMD — Responsive Layout (320px to 1920px+)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 24px 16px 48px;
+  }
+
+  .workspace-right {
+    position: static;
+    top: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    gap: 4px;
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .selection-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    padding: 10px 16px;
+  }
+
+  .hero {
+    padding: 28px 16px 24px;
+  }
+
+  .workspace {
+    padding: 16px 12px 40px;
+    gap: 16px;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .grid-2,
+  .selection-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-primary-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .tool-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 375px) {
+  .card {
+    padding: 14px;
+  }
+
+  .segmented-control {
+    flex-direction: column;
+  }
+}
+
+/* Prevent iOS zoom on input focus */
+input[type="search"],
+input[type="url"],
+input[type="text"],
+input[type="number"],
+select.input {
+  font-size: 1rem;
+}

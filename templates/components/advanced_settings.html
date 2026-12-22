@@ -1,0 +1,39 @@
+<section class="card settings-section" id="section-advanced">
+  <button type="button" class="accordion-trigger" id="btn-toggle-advanced" aria-expanded="false" aria-controls="panel-advanced">
+    <div>
+      <h2 class="section-title">Advanced Settings</h2>
+      <p class="section-desc">Resume, retries, rate limits, file size filters, archive and metadata-only mode.</p>
+    </div>
+    <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+
+  <div id="panel-advanced" class="collapsible-panel" style="display:none">
+    <div class="grid grid-2">
+      <div class="field-group checklist">
+        <span class="field-label">Download behavior</span>
+        <label class="checkbox"><input type="checkbox" id="resume" name="resume" value="1"> Resume partial downloads (<code>--continue</code>)</label>
+        <label class="checkbox"><input type="checkbox" id="skip_existing" name="skip_existing" value="1"> Skip existing files (<code>--no-overwrites</code>)</label>
+        <label class="checkbox"><input type="checkbox" id="overwrite" name="overwrite" value="1"> Overwrite existing files</label>
+        <label class="checkbox"><input type="checkbox" id="ignore_errors" name="ignore_errors" value="1"> Ignore errors in playlists (<code>--ignore-errors</code>)</label>
+        <label class="checkbox"><input type="checkbox" id="skip_download" name="skip_download" value="1"> Skip video download (metadata only, <code>--skip-download</code>)</label>
+        <p class="field-hint">Skip existing and Overwrite are mutually exclusive.</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="download_archive">Download archive file</label>
+        <input type="text" id="download_archive" name="download_archive" class="input" placeholder="D:\TubeCMD\archive.txt">
+        <p class="field-hint">Skips videos already recorded in this archive file.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <div class="field-group"><label class="field-label" for="retries">Retry count (0&ndash;100)</label><input type="number" id="retries" name="retries" class="input" min="0" max="100" placeholder="Default"></div>
+      <div class="field-group"><label class="field-label" for="fragment_retries">Fragment retry count (0&ndash;100)</label><input type="number" id="fragment_retries" name="fragment_retries" class="input" min="0" max="100" placeholder="Default"></div>
+      <div class="field-group"><label class="field-label" for="concurrent_fragments">Concurrent fragments (1&ndash;32)</label><input type="number" id="concurrent_fragments" name="concurrent_fragments" class="input" min="1" max="32" placeholder="Default"></div>
+      <div class="field-group"><label class="field-label" for="max_downloads">Maximum downloads (1&ndash;10000)</label><input type="number" id="max_downloads" name="max_downloads" class="input" min="1" max="10000" placeholder="Unlimited"></div>
+      <div class="field-group"><label class="field-label" for="speed_limit">Download speed limit</label><input type="text" id="speed_limit" name="speed_limit" class="input" placeholder="e.g. 500K or 2M"></div>
+      <div class="field-group"><label class="field-label" for="min_filesize">Minimum file size</label><input type="text" id="min_filesize" name="min_filesize" class="input" placeholder="e.g. 10M"></div>
+      <div class="field-group"><label class="field-label" for="max_filesize">Maximum file size</label><input type="text" id="max_filesize" name="max_filesize" class="input" placeholder="e.g. 500M"></div>
+    </div>
+  </div>
+</section>

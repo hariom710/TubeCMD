@@ -1,0 +1,88 @@
+<section class="card settings-section" id="section-file">
+  <div class="section-head">
+    <h2 class="section-title">File, Subtitles &amp; Metadata</h2>
+    <p class="section-desc">Output directory, filename template, subtitles, thumbnails and metadata.</p>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="field-group">
+      <label class="field-label" for="output_directory">Output directory (Windows path)</label>
+      <input type="text" id="output_directory" name="output_directory" class="input" placeholder="D:\YouTube">
+      <p class="field-hint">Optional. Leave empty to use the current CMD working directory. Spaces are supported.</p>
+      <p id="output-dir-error" class="field-error" aria-live="polite"></p>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="filename_template">Filename template</label>
+      <select id="filename_template" name="filename_template" class="input">
+        <option value="title">Original video title</option>
+        <option value="id">Video ID</option>
+        <option value="title_id">Title + video ID</option>
+        <option value="uploader_title">Uploader + title</option>
+        <option value="date_title">Upload date + title</option>
+        <option value="playlist_title">Playlist index + title</option>
+        <option value="custom">Custom safe pattern</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-group" id="group-custom-template" style="display:none">
+    <label class="field-label" for="custom_template">Custom template</label>
+    <input type="text" id="custom_template" name="custom_template" class="input" placeholder="%(title)s - %(id)s.%(ext)s">
+    <p class="field-hint">Allowed fields: <code>%(title)s</code> <code>%(id)s</code> <code>%(uploader)s</code> <code>%(upload_date)s</code> <code>%(playlist_index)s</code> <code>%(playlist_title)s</code> <code>%(ext)s</code> <code>%(autonumber)s</code>.</p>
+    <p id="custom-template-error" class="field-error" aria-live="polite"></p>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="field-group checklist">
+      <span class="field-label">Subtitles</span>
+      <label class="checkbox"><input type="checkbox" id="download_subtitles" name="download_subtitles" value="1"> Download subtitles (<code>--write-sub</code>)</label>
+      <label class="checkbox"><input type="checkbox" id="auto_subtitles" name="auto_subtitles" value="1"> Auto-generated subtitles (<code>--write-auto-sub</code>)</label>
+      <label class="checkbox"><input type="checkbox" id="embed_subtitles" name="embed_subtitles" value="1"> Embed subtitles (<code>--embed-subs</code>)</label>
+      <p class="field-hint">Embedding applies to video containers only.</p>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="subtitle_languages">Subtitle languages</label>
+      <select id="subtitle_languages" name="subtitle_languages" multiple class="input" size="4">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="mr">Marathi</option>
+        <option value="ja">Japanese</option>
+        <option value="ko">Korean</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="all">All available languages</option>
+      </select>
+      <label class="field-label" for="subtitle_format" style="margin-top:8px">Subtitle format</label>
+      <select id="subtitle_format" name="subtitle_format" class="input">
+        <option value="original">Original</option>
+        <option value="srt">SRT</option>
+        <option value="vtt">VTT</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="field-group checklist">
+      <span class="field-label">Thumbnails &amp; Metadata</span>
+      <label class="checkbox"><input type="checkbox" id="write_thumbnail" name="write_thumbnail" value="1"> Save thumbnail separately (<code>--write-thumbnail</code>)</label>
+      <label class="checkbox"><input type="checkbox" id="embed_thumbnail" name="embed_thumbnail" value="1"> Embed thumbnail (<code>--embed-thumbnail</code>)</label>
+      <label class="checkbox"><input type="checkbox" id="embed_metadata" name="embed_metadata" value="1"> Embed title &amp; metadata (<code>--embed-metadata</code>)</label>
+      <label class="checkbox"><input type="checkbox" id="embed_chapters" name="embed_chapters" value="1"> Embed chapters (<code>--embed-chapters</code>)</label>
+      <label class="checkbox"><input type="checkbox" id="save_description" name="save_description" value="1"> Save video description (<code>--write-description</code>)</label>
+      <label class="checkbox"><input type="checkbox" id="save_info_json" name="save_info_json" value="1"> Save video info JSON (<code>--write-info-json</code>)</label>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="convert_thumbnail">Convert thumbnail format</label>
+      <select id="convert_thumbnail" name="convert_thumbnail" class="input">
+        <option value="">Keep original</option>
+        <option value="jpg">JPG</option>
+        <option value="png">PNG</option>
+      </select>
+      <p class="field-hint">Applies when saving thumbnails separately.</p>
+    </div>
+  </div>
+</section>

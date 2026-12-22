@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" id="generator">
+  <div class="hero-inner">
+    <h1 class="hero-title">Your downloads. Your command.</h1>
+    <p class="hero-subtitle">Generate customized yt-dlp commands for YouTube videos, audio and playlists.</p>
+  </div>
+</section>
+
+<div class="workspace">
+  <main class="workspace-left">
+    <form id="settings-form" novalidate>
+      {% include "components/source_settings.html" %}
+      {% include "components/presets.html" %}
+      {% include "components/video_settings.html" %}
+      {% include "components/audio_settings.html" %}
+      {% include "components/playlist_settings.html" %}
+      {% include "components/file_settings.html" %}
+      {% include "components/advanced_settings.html" %}
+    </form>
+  </main>
+
+  <aside class="workspace-right">
+    {% include "components/command_preview.html" %}
+  </aside>
+</div>
+{% endblock %}

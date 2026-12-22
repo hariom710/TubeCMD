@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TubeCMD &mdash; YouTube Download Command Generator</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+<link rel="stylesheet" href="{% static 'css/themes.css' %}">
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+<link rel="stylesheet" href="{% static 'css/components.css' %}">
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+<body>
+  {% include "components/header.html" %}
+
+  {% block content %}{% endblock %}
+
+  {% include "components/footer.html" %}
+
+  <!-- Accessible Help Dialog -->
+  <dialog class="modal" id="help-dialog" aria-labelledby="help-dialog-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="help-dialog-title">How to use TubeCMD</h2>
+      <button type="button" class="icon-btn" id="btn-help-close" aria-label="Close help dialog">&times;</button>
+    </div>
+    <div class="modal-body">
+      <ol class="help-steps">
+        <li>Install <strong>yt-dlp</strong> on your Windows PC.</li>
+        <li>Install <strong>FFmpeg</strong> (required for merging video/audio and audio conversion).</li>
+        <li>Paste a YouTube video or playlist URL into TubeCMD.</li>
+        <li>Configure download scope, quality, format, and file options.</li>
+        <li>Click <strong>Copy Command</strong> (or export as <code>.txt</code> / <code>.bat</code>).</li>
+        <li>Open Windows Command Prompt (<code>cmd.exe</code>), paste the command, and press Enter.</li>
+      </ol>
+      <p class="field-hint">TubeCMD only generates commands locally in your browser/server. It never downloads videos or executes shell commands.</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="btn-help-done">Got it</button>
+    </div>
+  </dialog>
+
+  <!-- Accessible Clear History Confirmation Dialog -->
+  <dialog class="modal" id="clear-history-dialog" aria-labelledby="clear-history-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="clear-history-title">Clear command history?</h2>
+      <button type="button" class="icon-btn" id="btn-clear-cancel-x" aria-label="Close dialog">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>This will permanently remove all saved commands from your browser&apos;s local storage. This action cannot be undone.</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="btn-clear-cancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="btn-clear-confirm">Clear history</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

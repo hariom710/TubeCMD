@@ -1,0 +1,105 @@
+<section class="card preview-card" aria-label="Command preview workspace">
+  <div class="preview-head">
+    <h2 class="section-title">Generated Command</h2>
+    <button type="button" class="btn btn-secondary btn-small" id="btn-reset" title="Reset all settings">Reset</button>
+  </div>
+
+  <div class="code-preview" id="terminal" aria-live="polite" aria-label="Generated yt-dlp command">
+    <div class="code-preview-bar">
+      <span>Windows Command Prompt (cmd.exe)</span>
+      <span id="preview-shell-tag">CMD</span>
+    </div>
+    <div class="code-preview-body">
+      <div class="code-prompt">C:\Users\You&gt;</div>
+      <pre id="command-text"><code class="lang-cmd">Paste a YouTube URL to generate your command...</code></pre>
+      <div class="status-row" id="command-status">
+        <span class="badge badge-ok" id="status-badge">Ready</span>
+        <span id="status-text">Enter a YouTube URL to generate a command.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-bar" id="cmd-summary" aria-label="Configuration summary"></div>
+
+  <div class="preview-primary-actions">
+    <button type="button" class="btn btn-primary" id="btn-copy" disabled>Copy Command</button>
+    <button type="button" class="btn btn-secondary" id="btn-save-history" disabled>Save to History</button>
+    <button type="button" class="btn btn-secondary" id="btn-download-txt" disabled>Export TXT</button>
+    <button type="button" class="btn btn-secondary" id="btn-download-bat" disabled>Export BAT</button>
+  </div>
+
+  <div id="copy-notice" class="notice-banner notice-success" style="display:none" role="status">Command copied to clipboard.</div>
+
+  <details class="explanation" id="cmd-explanation">
+    <summary>Command explanation</summary>
+    <div class="explanation-body" id="explanation-body">
+      <p>Enter a YouTube URL to inspect the normalized URL, warnings, and target shell details.</p>
+    </div>
+  </details>
+</section>
+
+<section class="card" id="quick-tools">
+  <div class="section-head">
+    <h2 class="section-title">Quick Command Tools</h2>
+    <p class="section-desc">One-click diagnostic and update commands for Windows CMD.</p>
+  </div>
+
+  <div class="tool-list">
+    <div class="tool-item">
+      <div class="tool-info">
+        <strong>Check yt-dlp installation</strong>
+        <span><code>yt-dlp --version</code></span>
+      </div>
+      <button type="button" class="btn btn-small btn-secondary tool-copy" data-cmd="yt-dlp --version">Copy</button>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-info">
+        <strong>Check FFmpeg installation</strong>
+        <span><code>ffmpeg -version</code></span>
+      </div>
+      <button type="button" class="btn btn-small btn-secondary tool-copy" data-cmd="ffmpeg -version">Copy</button>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-info">
+        <strong>Update yt-dlp (standalone .exe)</strong>
+        <span><code>yt-dlp -U</code></span>
+      </div>
+      <button type="button" class="btn btn-small btn-secondary tool-copy" data-cmd="yt-dlp -U">Copy</button>
+    </div>
+
+    <div class="tool-item">
+      <div class="tool-info">
+        <strong>Update yt-dlp (pip package)</strong>
+        <span><code>python -m pip install -U yt-dlp</code></span>
+      </div>
+      <button type="button" class="btn btn-small btn-secondary tool-copy" data-cmd="python -m pip install -U yt-dlp">Copy</button>
+    </div>
+
+    <div id="url-subtools" class="tool-list" style="display:none;margin-top:0"></div>
+  </div>
+</section>
+
+<section class="card" id="command-history">
+  <div class="preview-head">
+    <div>
+      <h2 class="section-title">Command History</h2>
+      <p class="section-desc">Stored locally in your browser (max 50 entries).</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <label class="checkbox" style="font-size:0.8125rem">
+        <input type="checkbox" id="history-enabled-toggle" checked> Enabled
+      </label>
+      <button type="button" class="btn btn-small btn-danger" id="btn-history-clear">Clear all</button>
+    </div>
+  </div>
+
+  <div class="field-group" style="margin-bottom:8px">
+    <label class="sr-only" for="history-search">Search history</label>
+    <input type="search" id="history-search" class="input" placeholder="Search saved commands...">
+  </div>
+
+  <div id="history-empty" class="field-hint" style="display:none">No saved commands yet.</div>
+  <div id="history-list" class="history-list"></div>
+</section>
